@@ -7,7 +7,9 @@
 
 ## Overview
 
-The catalog of event types that Klaviyo tracks. Each metric represents a distinct type of activity — "Opened Email", "Clicked Email", "Placed Order", "Started Checkout", or custom events from integrations (e.g., Shopify).
+The catalog of event types that Klaviyo tracks. Each metric represents a distinct type of activity — "Opened Email", "Clicked Email", "Placed Order", "Checkout Started", or custom events from integrations (e.g., Shopify).
+
+> **WARNING:** This table may not contain all event types for every brand. Some brands have incomplete metrics catalogs even though those events exist in EVENTS_DETAILED. For a complete list of event types, query EVENTS_DETAILED directly: `SELECT DISTINCT RELATIONSHIPS:metric:data:name::STRING FROM EVENTS_DETAILED`.
 
 Metrics are referenced by:
 - EVENTS / EVENTS_DETAILED via the `metric` relationship

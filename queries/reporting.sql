@@ -15,15 +15,30 @@ FROM CAMPAIGN_VALUES_REPORTS
 ORDER BY STATISTICS:delivered DESC;
 
 -- Flow performance over time
+-- STATISTICS fields are arrays of daily values; use LATERAL FLATTEN to expand them
+WITH flow_daily AS (
+    SELECT
+        r.DATE,
+        r.FLOW_ID,
+        d.INDEX AS day_index,
+        r.STATISTICS:delivered[d.INDEX]::INT AS delivered,
+        r.STATISTICS:opens[d.INDEX]::INT AS opens,
+        r.STATISTICS:clicks[d.INDEX]::INT AS clicks,
+        r.STATISTICS:conversions[d.INDEX]::INT AS conversions,
+        r.STATISTICS:conversion_value[d.INDEX]::FLOAT AS revenue
+    FROM FLOW_SERIES_REPORTS r,
+        LATERAL FLATTEN(input => r.STATISTICS:delivered) d
+)
 SELECT
-    DATE,
     FLOW_ID,
-    STATISTICS:opens::INT           AS opens,
-    STATISTICS:clicks::INT          AS clicks,
-    STATISTICS:conversions::INT     AS conversions,
-    STATISTICS:conversion_value::FLOAT AS revenue
-FROM FLOW_SERIES_REPORTS
-ORDER BY DATE DESC;
+    SUM(delivered) AS total_delivered,
+    SUM(opens) AS total_opens,
+    SUM(clicks) AS total_clicks,
+    SUM(conversions) AS total_conversions,
+    SUM(revenue) AS total_revenue
+FROM flow_daily
+GROUP BY FLOW_ID
+ORDER BY total_delivered DESC;
 
 -- Find conversion metric IDs to configure Airbyte reporting streams
 SELECT ID, ATTRIBUTES:name::STRING AS metric_name

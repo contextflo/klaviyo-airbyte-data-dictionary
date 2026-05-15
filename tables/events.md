@@ -11,6 +11,8 @@ Every tracked action in Klaviyo — email opens, clicks, SMS receives, placed or
 
 For an enriched version with inline metric names, see [EVENTS_DETAILED](events_detailed.md).
 
+> **NOTE:** This table does NOT include inline metric names in RELATIONSHIPS — only metric IDs. To filter/group by metric name, either join to METRICS table or use EVENTS_DETAILED instead which has the name field pre-populated. EVENTS_DETAILED is preferred for all analytical queries.
+
 ## Snowflake Columns
 
 | Column | Type | Description |
@@ -61,14 +63,22 @@ The `event_properties` object varies by event type (metric). Common patterns:
 | `Bot Click` | Whether the click was detected as a bot. |
 | `machine_open` | Whether the open was machine-triggered. |
 
-**E-commerce events** (Added to Cart, Started Checkout, Placed Order, etc.):
+**E-commerce events** — each event type has different field names:
+
+| Event | Product Name | Value | Quantity |
+|-------|-------------|-------|----------|
+| Placed Order | N/A (order-level, has `Items` array) | `$value` | `Item Count` |
+| Checkout Started | N/A (order-level, has `Items` array) | `$value` | `Item Count` |
+| Ordered Product | `Name` | `$value` | `Quantity` |
+| Added to Cart | `product_title` | `price` (in cents, divide by 100) | `quantity` |
+
+> **NOTE:** The event name is `Checkout Started`, not `Started Checkout`. Always verify event names against EVENTS_DETAILED rather than guessing.
+
+Common fields across e-commerce events:
 
 | Key | Description |
 |-----|-------------|
-| `product_title` / `title` | Product name. |
 | `product_id` / `variant_id` | Product and variant identifiers. |
-| `price` / `final_price` / `original_price` | Pricing fields. |
-| `quantity` | Quantity. |
 | `sku` | Product SKU. |
 | `url` / `image` / `featured_image` | Product links and images. |
 | `vendor` / `product_type` | Product categorization. |

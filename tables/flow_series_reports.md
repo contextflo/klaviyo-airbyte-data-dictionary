@@ -7,7 +7,7 @@
 
 ## Overview
 
-Daily time-series data for automated flow performance. Each row represents performance data for a specific flow, message, channel, and conversion metric combination on a given date.
+Aggregated flow performance data. Each row contains ARRAYS of daily values within STATISTICS (one element per day in the reporting window) for a specific flow, message, and channel combination. Use LATERAL FLATTEN to extract per-day values.
 
 This table may be empty if the Airbyte connection has not been configured with conversion metric IDs for this reporting stream. The reporting endpoints have strict rate limits (1 req/sec burst, 2 req/min steady, 225 req/day).
 
@@ -20,10 +20,12 @@ This table may be empty if the Airbyte connection has not been configured with c
 | `FLOW_MESSAGE_ID` | TEXT | Specific message within the flow. |
 | `SEND_CHANNEL` | TEXT | Send channel (e.g., `email`, `sms`). |
 | `CONVERSION_METRIC_ID` | TEXT | Conversion metric used for conversion stats. Joins to `METRICS.ID`. |
-| `STATISTICS` | OBJECT | Performance metrics. See Available Statistics. |
-| `GROUPINGS` | OBJECT | Grouping dimensions for this row. |
+| `STATISTICS` | OBJECT | Performance metrics. **All values are ARRAYS of daily values**, not scalars. See Available Statistics. |
+| `GROUPINGS` | OBJECT | Grouping dimensions for this row. Fields may be NULL depending on Airbyte config; join to FLOWS table for flow names. |
 
 ## Available Statistics
+
+> **CRITICAL:** All metric values are ARRAYS of daily values (one element per day in the reporting window), not scalar numbers. Use `LATERAL FLATTEN(input => r.STATISTICS:delivered) d` to explode, then index other arrays at `d.INDEX`. Do not cast directly to INT/FLOAT — it will fail.
 
 Same set as [CAMPAIGN_VALUES_REPORTS](campaign_values_reports.md):
 

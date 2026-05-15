@@ -80,6 +80,8 @@ These are fetched by the Airbyte connector using the `additional-fields[profile]
 
 ### predictive_analytics
 
+> **WARNING:** Most profiles have the `predictive_analytics` object present but with JSON `null` values inside. Only profiles with sufficient purchase history have populated values. In Snowflake, a JSON field set to `null` passes `IS NOT NULL` checks because the key exists. Use `ATTRIBUTES:predictive_analytics:total_clv::FLOAT > 0` to filter for profiles with actual predictions.
+
 | Field | Type | Description |
 |-------|------|-------------|
 | `historic_clv` | number | Historical customer lifetime value. |

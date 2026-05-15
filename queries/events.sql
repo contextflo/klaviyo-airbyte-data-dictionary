@@ -21,13 +21,25 @@ ORDER BY DATETIME DESC
 LIMIT 100;
 
 -- E-commerce events with product details
+-- Note: each event type stores product/value fields differently
 SELECT
     DATETIME,
     RELATIONSHIPS:metric:data:name::STRING AS event_type,
-    ATTRIBUTES:event_properties:"product_title"::STRING AS product,
-    ATTRIBUTES:event_properties:"price"::FLOAT AS price,
-    ATTRIBUTES:event_properties:"quantity"::INT AS quantity
+    CASE RELATIONSHIPS:metric:data:name::STRING
+        WHEN 'Ordered Product' THEN ATTRIBUTES:event_properties:"Name"::STRING
+        WHEN 'Added to Cart'   THEN ATTRIBUTES:event_properties:"product_title"::STRING
+        ELSE NULL
+    END AS product_name,
+    CASE RELATIONSHIPS:metric:data:name::STRING
+        WHEN 'Added to Cart' THEN ATTRIBUTES:event_properties:"price"::FLOAT / 100
+        ELSE ATTRIBUTES:event_properties:"$value"::FLOAT
+    END AS value,
+    CASE RELATIONSHIPS:metric:data:name::STRING
+        WHEN 'Ordered Product' THEN ATTRIBUTES:event_properties:"Quantity"::INT
+        WHEN 'Added to Cart'   THEN ATTRIBUTES:event_properties:"quantity"::INT
+        ELSE ATTRIBUTES:event_properties:"Item Count"::INT
+    END AS quantity
 FROM EVENTS_DETAILED
-WHERE RELATIONSHIPS:metric:data:name::STRING IN ('Placed Order', 'Started Checkout', 'Added to Cart')
+WHERE RELATIONSHIPS:metric:data:name::STRING IN ('Placed Order', 'Checkout Started', 'Ordered Product', 'Added to Cart')
 ORDER BY DATETIME DESC
 LIMIT 100;

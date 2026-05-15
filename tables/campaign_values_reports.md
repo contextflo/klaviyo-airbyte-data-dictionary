@@ -9,6 +9,8 @@
 
 Aggregated campaign performance metrics — opens, clicks, conversions, revenue, etc. Each row represents performance data for a specific campaign, message, channel, and conversion metric combination.
 
+> **NOTE:** This table requires `conversion_metric_id` to be configured in the Airbyte Klaviyo source connector. Without it, the table will have 0 rows. As of May 2026, only Heirloom Coffee has data populated. For other brands, derive campaign performance from EVENTS_DETAILED by counting Received/Opened/Clicked Email events.
+
 This table may be empty if the Airbyte connection has not been configured with conversion metric IDs for this reporting stream. The reporting endpoints have strict rate limits (1 req/sec burst, 2 req/min steady, 225 req/day).
 
 ## Snowflake Columns

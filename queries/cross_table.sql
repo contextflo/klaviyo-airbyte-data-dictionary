@@ -27,17 +27,31 @@ JOIN CAMPAIGNS c
 ORDER BY r.STATISTICS:delivered DESC;
 
 -- Flow performance with flow names (requires populated reporting tables)
+-- STATISTICS fields are arrays; flatten then aggregate per flow
+WITH flow_daily AS (
+    SELECT
+        r.FLOW_ID,
+        r.STATISTICS:delivered[d.INDEX]::INT AS delivered,
+        r.STATISTICS:opens[d.INDEX]::INT AS opens,
+        r.STATISTICS:clicks[d.INDEX]::INT AS clicks,
+        r.STATISTICS:conversions[d.INDEX]::INT AS conversions,
+        r.STATISTICS:conversion_value[d.INDEX]::FLOAT AS revenue
+    FROM FLOW_SERIES_REPORTS r,
+        LATERAL FLATTEN(input => r.STATISTICS:delivered) d
+)
 SELECT
     f.ATTRIBUTES:name::STRING AS flow_name,
     f.ATTRIBUTES:trigger_type::STRING AS trigger_type,
-    r.DATE,
-    r.STATISTICS:opens::INT AS opens,
-    r.STATISTICS:conversions::INT AS conversions,
-    r.STATISTICS:conversion_value::FLOAT AS revenue
-FROM FLOW_SERIES_REPORTS r
+    SUM(fd.delivered) AS total_delivered,
+    SUM(fd.opens) AS total_opens,
+    SUM(fd.clicks) AS total_clicks,
+    SUM(fd.conversions) AS total_conversions,
+    SUM(fd.revenue) AS total_revenue
+FROM flow_daily fd
 JOIN FLOWS f
-  ON r.FLOW_ID = f.ID
-ORDER BY r.DATE DESC;
+  ON fd.FLOW_ID = f.ID
+GROUP BY f.ATTRIBUTES:name::STRING, f.ATTRIBUTES:trigger_type::STRING
+ORDER BY total_delivered DESC;
 
 -- Lists used as campaign audiences with profile counts and campaign details
 SELECT

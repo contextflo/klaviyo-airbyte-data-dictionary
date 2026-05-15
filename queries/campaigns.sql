@@ -34,20 +34,21 @@ FROM CAMPAIGNS;
 SELECT
     ID,
     ATTRIBUTES:name::STRING AS campaign_name,
-    CAMPAIGN_MESSAGES[0]:attributes:definition:content:subject::STRING AS subject,
-    CAMPAIGN_MESSAGES[0]:attributes:definition:content:from_email::STRING AS from_email,
-    CAMPAIGN_MESSAGES[0]:attributes:definition:content:from_label::STRING AS from_label,
+    CAMPAIGN_MESSAGES[0]:attributes:content:subject::STRING AS subject,
+    CAMPAIGN_MESSAGES[0]:attributes:content:from_email::STRING AS from_email,
+    CAMPAIGN_MESSAGES[0]:attributes:content:from_label::STRING AS from_label,
+    CAMPAIGN_MESSAGES[0]:attributes:channel::STRING AS channel,
     ESTIMATED_RECIPIENT_COUNT
 FROM CAMPAIGNS_DETAILED
-WHERE CAMPAIGN_MESSAGES[0]:attributes:definition:channel::STRING = 'email'
+WHERE CAMPAIGN_MESSAGES[0]:attributes:channel::STRING = 'email'
 ORDER BY ATTRIBUTES:send_time DESC;
 
 -- SMS campaigns with message content (CAMPAIGNS_DETAILED)
 SELECT
     ID,
     ATTRIBUTES:name::STRING AS campaign_name,
-    CAMPAIGN_MESSAGES[0]:attributes:definition:content:body::STRING AS sms_body,
-    CAMPAIGN_MESSAGES[0]:attributes:definition:content:media_url::STRING AS media_url,
+    CAMPAIGN_MESSAGES[0]:attributes:content:body::STRING AS sms_body,
+    CAMPAIGN_MESSAGES[0]:attributes:content:media_url::STRING AS media_url,
     ESTIMATED_RECIPIENT_COUNT
 FROM CAMPAIGNS_DETAILED
-WHERE CAMPAIGN_MESSAGES[0]:attributes:definition:channel::STRING = 'sms';
+WHERE CAMPAIGN_MESSAGES[0]:attributes:channel::STRING = 'sms';

@@ -35,17 +35,20 @@ Each element in the array is a campaign message object. A campaign typically has
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `definition` | object (nullable) | Channel-specific message definition. See below. |
+| `channel` | string | Channel type: `"email"`, `"sms"`, or `"mobile_push"`. |
+| `label` | string (nullable) | Internal name on the message. |
+| `content` | object (nullable) | Channel-specific message content. See below. |
+| `render_options` | object (nullable) | Rendering options (SMS only). |
 | `send_times` | array (nullable) | Send time objects with `datetime` and `is_local` (boolean). |
 | `created_at` | string (nullable) | When the message was created. |
 | `updated_at` | string (nullable) | When the message was last updated. |
 
-### Email Definition (`definition.channel = "email"`)
+> **Note:** Airbyte flattens the Klaviyo API structure — there is NO `definition` layer. Channel and content sit directly under `attributes`. Use `CAMPAIGN_MESSAGES[0]:attributes:channel::STRING`, not `...attributes:definition:channel`.
+
+### Email Content (`channel = "email"`)
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `channel` | string | `"email"` |
-| `label` | string (nullable) | Internal name on the message. |
 | `content.subject` | string (nullable) | Email subject line. |
 | `content.preview_text` | string (nullable) | Inbox preview text. |
 | `content.from_email` | string (nullable) | Sender email address. |
@@ -54,11 +57,10 @@ Each element in the array is a campaign message object. A campaign typically has
 | `content.cc_email` | string (nullable) | CC address. |
 | `content.bcc_email` | string (nullable) | BCC address. |
 
-### SMS Definition (`definition.channel = "sms"`)
+### SMS Content (`channel = "sms"`)
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `channel` | string | `"sms"` |
 | `content.body` | string (nullable) | SMS message body. |
 | `content.media_url` | string (nullable) | MMS media URL. |
 | `render_options.shorten_links` | boolean (nullable) | Whether to shorten URLs. |
@@ -66,11 +68,10 @@ Each element in the array is a campaign message object. A campaign typically has
 | `render_options.add_info_link` | boolean (nullable) | Whether to add info link. |
 | `render_options.add_opt_out_language` | boolean (nullable) | Whether to add opt-out language. |
 
-### Mobile Push — Standard (`definition.channel = "mobile_push"`, `notification_type = "standard"`)
+### Mobile Push — Standard (`channel = "mobile_push"`, `notification_type = "standard"`)
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `channel` | string | `"mobile_push"` |
 | `notification_type` | string | `"standard"` |
 | `content.title` | string (nullable) | Push title. |
 | `content.body` | string (nullable) | Push body. |
@@ -85,10 +86,10 @@ Each element in the array is a campaign message object. A campaign typically has
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `channel` | string | `"mobile_push"` |
-| `notification_type` | string | `"silent"` |
 | `kv_pairs` | object (nullable) | Key-value pairs sent with the notification. |
 
 ## Discrepancies
 
-**`channel` field absent from CAMPAIGNS_DETAILED.** Unlike CAMPAIGNS, this table does not have a top-level `channel` attribute. Extract it from the message definition instead: `CAMPAIGN_MESSAGES[0]:attributes:definition:channel::STRING`.
+**`channel` field absent from CAMPAIGNS_DETAILED.** Unlike CAMPAIGNS, this table does not have a top-level `channel` attribute. Extract it from message attributes: `CAMPAIGN_MESSAGES[0]:attributes:channel::STRING`.
+
+**`ESTIMATED_RECIPIENT_COUNT` may be 0 for sent campaigns.** This field appears to be a pre-send estimate and may not persist after send. For actual recipient counts, derive from EVENTS_DETAILED by counting 'Received Email' events for the campaign ID.
